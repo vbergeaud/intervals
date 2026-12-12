@@ -1,8 +1,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// base adapté au déploiement GitHub Pages (nom du dépôt)
+// base relative "./" : compatible Capacitor (app mobile) et GitHub Pages (sous-chemin /intervals/)
 export default defineConfig({
-  base: "/intervals/",
+  base: "./",
   plugins: [react()],
 });
