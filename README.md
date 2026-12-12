@@ -36,6 +36,24 @@ Un workflow GitHub Actions est fourni (`.github/workflows/deploy.yml`). Pour act
 1. Dans **Settings → Pages**, choisissez **Source : GitHub Actions**.
 2. Poussez sur `main` : le site sera publié sur `https://vbergeaud.github.io/intervals/`.
 
+## 📱 Application mobile (Capacitor)
+
+L'app peut être publiée sur le Google Play Store et l'App Store d'Apple grâce à [Capacitor](https://capacitorjs.com/) :
+
+```bash
+npm install
+npx cap add android   # et/ou: npx cap add ios
+npm run mobile:build  # build Vite + copie dans les projets natifs (cap sync)
+npm run mobile:android # ouvre Android Studio
+npm run mobile:ios     # ouvre Xcode (macOS requis)
+```
+
+- `capacitor.config.js` : `appId: com.vbergeaud.intervals`, `webDir: dist`.
+- Le `base: "./"` de Vite rend le build compatible Capacitor et GitHub Pages.
+- Les dossiers `android/`, `ios/` et `.capacitor/` sont ignorés par git.
+- Publication : AAB signé via Android Studio pour Google Play (25 $, compte Play Console) ; archive Xcode + App Store Connect pour l'App Store (99 $/an, compte Apple Developer).
+
+
 ## 🧩 Structure du code
 
 Tout le code de l'application tient dans `src/App.jsx` :
