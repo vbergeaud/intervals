@@ -34,7 +34,7 @@ npm run preview
 Un workflow GitHub Actions est fourni (`.github/workflows/deploy.yml`). Pour activer le site :
 
 1. Dans **Settings → Pages**, choisissez **Source : GitHub Actions**.
-2. Poussez sur `main` : le site sera publié sur `https://vbergeaud.github.io/dictee-intervalles/`.
+2. Poussez sur `main` : le site sera publié sur `https://vbergeaud.github.io/intervals/`.
 
 ## 🧩 Structure du code
 
