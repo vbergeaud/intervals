@@ -539,9 +539,12 @@ function useAudioEngine() {
 const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
 function pickQuestion(level) {
-  const interval = INTERVALS.find((i) => i.id === level.pool[randInt(0, level.pool.length - 1)]);
   // Note de base entre Do3 (48) et Do4 (60)
-  const baseMidi = randInt(48, 60 - interval.semitones);
+  let baseMidi = randInt(48, 60);
+  const intervalId = level.pool[randInt(0, level.pool.length - 1)];
+  const interval = INTERVALS.find((i) => i.id === intervalId);
+  // Ajuste pour que la note haute reste <= Do4 (60)
+  baseMidi = Math.min(baseMidi, 60 - interval.semitones);
   let direction = level.direction;
   if (direction === "both") direction = Math.random() < 0.5 ? "up" : "down";
   return { interval, baseMidi, direction, harmonic: level.harmonic };
