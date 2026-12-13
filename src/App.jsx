@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import SingMode from "./SingMode";
 
 // ============================================================
 // Données de solfège
@@ -181,6 +182,34 @@ const UI = {
   fr: {
     appTitle: "Dictée d'intervalles",
     subtitle: "Entraînez votre oreille à reconnaître les intervalles musicaux, du plus simple au plus difficile.",
+    intervalsModeTitle: "Dictée d'intervalles",
+    intervalsModeDesc: "Écoutez deux notes jouées par l'appli et identifiez l'intervalle entre elles.",
+    singModeTitle: "Chanter juste",
+    singModeDesc: "L'appli joue des notes et écoute votre voix pour vérifier que vous chantez juste.",
+    levelsTitle: "Choisissez un niveau",
+    backHome: "← Accueil",
+    singNotesWord: "notes",
+    singCueTag: "Avec amorce",
+    singNoCueTag: "Sans amorce",
+    singHardTag: "Grands écarts",
+    singPlayCue: "▶ Jouer l'amorce",
+    singListenBtn: "🎤 Chanter la note",
+    singStopBtn: "■ Arrêter l'écoute",
+    singListening: "Écoute en cours… chantez !",
+    singListeningHint: "Appuyez sur le bouton micro, puis chantez la note demandée : l'appli détecte la hauteur de votre voix et la compare à la note cible.",
+    singLiveLabel: "Note détectée",
+    singCentsUnit: "cents",
+    singCorrect: "Juste !",
+    singTooHigh: "Trop haut",
+    singTooLow: "Trop bas",
+    singTargetNote: "Note à chanter :",
+    singMelodyLabel: "Mélodie :",
+    singScoreLabel: "Score",
+    singDoneTitle: "Niveau terminé !",
+    singReplayBtn: "↻ Rejouer ce niveau",
+    singAllLevelsBtn: "← Tous les niveaux",
+    singMicDenied: "Accès au micro refusé : autorisez le micro dans les réglages du navigateur ou de l'app pour utiliser ce mode.",
+    singMicUnsupported: "Ce navigateur ne permet pas d'accéder au micro.",
     levelWord: "Niveau",
     questionsWord: "questions",
     questionWord: "Question",
@@ -248,6 +277,34 @@ const UI = {
   en: {
     appTitle: "Interval Dictation",
     subtitle: "Train your ear to recognise musical intervals, from the easiest to the hardest.",
+    intervalsModeTitle: "Interval dictation",
+    intervalsModeDesc: "Listen to two notes played by the app and identify the interval between them.",
+    singModeTitle: "Sing in tune",
+    singModeDesc: "The app plays notes and listens to your voice to check that you sing in tune.",
+    levelsTitle: "Choose a level",
+    backHome: "← Home",
+    singNotesWord: "notes",
+    singCueTag: "With cue",
+    singNoCueTag: "No cue",
+    singHardTag: "Wide leaps",
+    singPlayCue: "▶ Play the cue",
+    singListenBtn: "🎤 Sing the note",
+    singStopBtn: "■ Stop listening",
+    singListening: "Listening… sing!",
+    singListeningHint: "Press the microphone button, then sing the requested note: the app detects the pitch of your voice and compares it to the target note.",
+    singLiveLabel: "Detected note",
+    singCentsUnit: "cents",
+    singCorrect: "In tune!",
+    singTooHigh: "Too high",
+    singTooLow: "Too low",
+    singTargetNote: "Note to sing:",
+    singMelodyLabel: "Melody:",
+    singScoreLabel: "Score",
+    singDoneTitle: "Level complete!",
+    singReplayBtn: "↻ Replay this level",
+    singAllLevelsBtn: "← All levels",
+    singMicDenied: "Microphone access denied: allow the microphone in the browser or app settings to use this mode.",
+    singMicUnsupported: "This browser does not allow microphone access.",
     levelWord: "Level",
     questionsWord: "questions",
     questionWord: "Question",
@@ -315,6 +372,34 @@ const UI = {
   es: {
     appTitle: "Dictado de intervalos",
     subtitle: "Entrena tu oído para reconocer los intervalos musicales, del más fácil al más difícil.",
+    intervalsModeTitle: "Dictado de intervalos",
+    intervalsModeDesc: "Escucha dos notas tocadas por la app e identifica el intervalo entre ellas.",
+    singModeTitle: "Cantar afinado",
+    singModeDesc: "La app toca notas y escucha tu voz para comprobar que cantas afinado.",
+    levelsTitle: "Elige un nivel",
+    backHome: "← Inicio",
+    singNotesWord: "notas",
+    singCueTag: "Con referencia",
+    singNoCueTag: "Sin referencia",
+    singHardTag: "Saltos grandes",
+    singPlayCue: "▶ Tocar la referencia",
+    singListenBtn: "🎤 Cantar la nota",
+    singStopBtn: "■ Detener la escucha",
+    singListening: "Escuchando… ¡canta!",
+    singListeningHint: "Pulsa el botón del micrófono y canta la nota indicada: la app detecta la altura de tu voz y la compara con la nota objetivo.",
+    singLiveLabel: "Nota detectada",
+    singCentsUnit: "centones",
+    singCorrect: "¡Afinado!",
+    singTooHigh: "Demasiado alto",
+    singTooLow: "Demasiado bajo",
+    singTargetNote: "Nota que cantar:",
+    singMelodyLabel: "Melodía:",
+    singScoreLabel: "Puntuación",
+    singDoneTitle: "¡Nivel terminado!",
+    singReplayBtn: "↻ Repetir este nivel",
+    singAllLevelsBtn: "← Todos los niveles",
+    singMicDenied: "Acceso al micrófono denegado: permite el micrófono en los ajustes del navegador o de la app para usar este modo.",
+    singMicUnsupported: "Este navegador no permite el acceso al micrófono.",
     levelWord: "Nivel",
     questionsWord: "preguntas",
     questionWord: "Pregunta",
@@ -382,6 +467,34 @@ const UI = {
   de: {
     appTitle: "Intervall-Diktat",
     subtitle: "Trainiere dein Gehör, musikalische Intervalle zu erkennen, vom einfachsten bis zum schwersten.",
+    intervalsModeTitle: "Intervall-Diktat",
+    intervalsModeDesc: "Höre zwei von der App gespielte Töne und identifiziere das Intervall dazwischen.",
+    singModeTitle: "Sauber singen",
+    singModeDesc: "Die App spielt Töne und hört deine Stimme an, um zu prüfen, ob du sauber singst.",
+    levelsTitle: "Wähle ein Level",
+    backHome: "← Start",
+    singNotesWord: "Noten",
+    singCueTag: "Mit Einsatz",
+    singNoCueTag: "Ohne Einsatz",
+    singHardTag: "Große Sprünge",
+    singPlayCue: "▶ Einsatz spielen",
+    singListenBtn: "🎤 Ton singen",
+    singStopBtn: "■ Anhören stoppen",
+    singListening: "Hört zu… sing!",
+    singListeningHint: "Drücke den Mikrofon-Button und singe den angezeigten Ton: Die App erkennt die Tonhöhe deiner Stimme und vergleicht sie mit dem Zielton.",
+    singLiveLabel: "Erkannter Ton",
+    singCentsUnit: "Cent",
+    singCorrect: "Sauber!",
+    singTooHigh: "Zu hoch",
+    singTooLow: "Zu tief",
+    singTargetNote: "Zu singender Ton:",
+    singMelodyLabel: "Melodie:",
+    singScoreLabel: "Punkte",
+    singDoneTitle: "Level geschafft!",
+    singReplayBtn: "↻ Level wiederholen",
+    singAllLevelsBtn: "← Alle Level",
+    singMicDenied: "Mikrofonzugriff verweigert: erlaube das Mikrofon in den Browser- oder App-Einstellungen, um diesen Modus zu nutzen.",
+    singMicUnsupported: "Dieser Browser erlaubt keinen Mikrofonzugriff.",
     levelWord: "Level",
     questionsWord: "Fragen",
     questionWord: "Frage",
@@ -832,7 +945,7 @@ function StatBar({ label, correct, total }) {
 // ============================================================
 
 export default function App() {
-  const [screen, setScreen] = useState("menu"); // menu | quiz | results
+  const [screen, setScreen] = useState("home"); // home | levels | sing | quiz | results
   const [level, setLevel] = useState(null);
   const [question, setQuestion] = useState(null);
   const [qIndex, setQIndex] = useState(0);
@@ -885,7 +998,7 @@ export default function App() {
   const goHome = () => {
     setMenuOpen(false);
     setModal(null);
-    setScreen("menu");
+    setScreen("home");
   };
 
   const startLevel = (lvl) => {
@@ -955,14 +1068,23 @@ export default function App() {
 
   const levelTitle = (lvl) => `${t.levelWord} ${lvl.id} · ${lvl.names[lang]}`;
 
-  // ---------------- MENU ----------------
-  if (screen === "menu") {
+  // ---------------- HOME / NIVEAUX ----------------
+  if (screen === "home" || screen === "levels") {
     return (
       <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 p-6 text-white">
         <div className="max-w-2xl mx-auto">
-          {/* En-tête avec menu */}
+          {/* En-tête : logo ou retour + menu */}
           <div className="flex items-center justify-between pt-4">
-            <span className="text-4xl">🎵</span>
+            {screen === "home" ? (
+              <span className="text-4xl">🎵</span>
+            ) : (
+              <button
+                onClick={() => setScreen("home")}
+                className="p-2.5 -ml-2.5 text-sm font-semibold text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+              >
+                {t.backHome}
+              </button>
+            )}
             <div className="relative">
               <button
                 onClick={() => setMenuOpen((o) => !o)}
@@ -988,12 +1110,46 @@ export default function App() {
             </div>
           </div>
 
-          <div className="text-center mb-8 mt-4">
-            <h1 className="text-3xl font-bold mb-2">🎵 {t.appTitle}</h1>
-            <p className="text-indigo-200">{t.subtitle}</p>
-          </div>
+          {screen === "home" ? (
+            <>
+              <div className="text-center mb-8 mt-4">
+                <h1 className="text-3xl font-bold mb-2">🎵 {t.appTitle}</h1>
+                <p className="text-indigo-200">{t.subtitle}</p>
+              </div>
 
-          <div className="space-y-3">
+              <div className="space-y-4">
+                <button
+                  onClick={() => setScreen("levels")}
+                  className="w-full flex items-center gap-4 text-left bg-white/10 hover:bg-white/20 backdrop-blur rounded-2xl px-5 py-5 transition-all duration-150 cursor-pointer active:scale-[0.99] border border-white/10"
+                >
+                  <span className="text-3xl">🎶</span>
+                  <span className="flex-1">
+                    <span className="block font-semibold text-lg">{t.intervalsModeTitle}</span>
+                    <span className="block text-sm text-indigo-200 mt-1">{t.intervalsModeDesc}</span>
+                  </span>
+                  <span className="text-2xl text-indigo-300">→</span>
+                </button>
+                <button
+                  onClick={() => setScreen("sing")}
+                  className="w-full flex items-center gap-4 text-left bg-white/10 hover:bg-white/20 backdrop-blur rounded-2xl px-5 py-5 transition-all duration-150 cursor-pointer active:scale-[0.99] border border-white/10"
+                >
+                  <span className="text-3xl">🎤</span>
+                  <span className="flex-1">
+                    <span className="block font-semibold text-lg">{t.singModeTitle}</span>
+                    <span className="block text-sm text-indigo-200 mt-1">{t.singModeDesc}</span>
+                  </span>
+                  <span className="text-2xl text-indigo-300">→</span>
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="text-center mb-8 mt-4">
+                <h1 className="text-2xl font-bold mb-2">🎶 {t.intervalsModeTitle}</h1>
+                <p className="text-indigo-200">{t.levelsTitle}</p>
+              </div>
+
+              <div className="space-y-3">
             {LEVELS.map((lvl) => (
               <button
                 key={lvl.id}
@@ -1079,10 +1235,12 @@ export default function App() {
             )}
           </div>
 
-          <div className="mt-4 bg-white/5 rounded-2xl p-4 text-sm text-indigo-200">
-            <p className="font-semibold text-white mb-1">{t.tipTitle}</p>
-            <p>{t.tipText}</p>
-          </div>
+              <div className="mt-4 bg-white/5 rounded-2xl p-4 text-sm text-indigo-200">
+                <p className="font-semibold text-white mb-1">{t.tipTitle}</p>
+                <p>{t.tipText}</p>
+              </div>
+            </>
+          )}
 
           {/* --- Fenêtres modales --- */}
           {modal === "about" && (
@@ -1217,6 +1375,19 @@ export default function App() {
     );
   }
 
+  // ---------------- SING : chanter juste ----------------
+  if (screen === "sing") {
+    return (
+      <SingMode
+        t={t}
+        lang={lang}
+        noteNames={NOTE_NAMES}
+        playSingle={playSingle}
+        onExit={goHome}
+      />
+    );
+  }
+
   // ---------------- QUIZ ----------------
   if (screen === "quiz" && level && question) {
     const pool = level.pool.map((id) => INTERVALS.find((i) => i.id === id));
@@ -1235,7 +1406,7 @@ export default function App() {
           {/* Barre du haut */}
           <div className="flex items-center justify-between mb-4">
             <button
-              onClick={() => setScreen("menu")}
+              onClick={() => setScreen("levels")}
               className="text-sm text-indigo-300 hover:text-white cursor-pointer"
             >
               {t.backMenu}
@@ -1388,7 +1559,7 @@ export default function App() {
               {t.replayLevelBtn}
             </button>
             <button
-              onClick={() => setScreen("menu")}
+              onClick={() => setScreen("home")}
               className="flex-1 bg-white/10 hover:bg-white/20 rounded-xl py-3 font-semibold cursor-pointer active:scale-[0.98] transition-all"
             >
               {t.mainMenuBtn}

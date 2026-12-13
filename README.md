@@ -51,6 +51,9 @@ npm run mobile:ios     # ouvre Xcode (macOS requis)
 - `capacitor.config.js` : `appId: com.vbergeaud.intervals`, `webDir: dist`.
 - Le `base: "./"` de Vite rend le build compatible Capacitor et GitHub Pages.
 - Les dossiers `android/`, `ios/` et `.capacitor/` sont ignorés par git.
+- Mode « Chanter juste » (micro) : après `npx cap add android` / `npx cap add ios`, ajouter la permission micro dans le projet natif —
+  - Android : `<uses-permission android:name="android.permission.RECORD_AUDIO" />` dans `android/app/src/main/AndroidManifest.xml` ;
+  - iOS : clé `NSMicrophoneUsageDescription` (ex. « Cette app écoute votre voix pour vérifier la justesse de vos notes. ») dans `ios/App/App/Info.plist`.
 - Publication : AAB signé via Android Studio pour Google Play (25 $, compte Play Console) ; archive Xcode + App Store Connect pour l'App Store (99 $/an, compte Apple Developer).
 
 
@@ -63,7 +66,9 @@ Tout le code de l'application tient dans `src/App.jsx` :
 - `UI` : dictionnaire de traductions FR/EN/ES/DE.
 - `useAudioEngine` : moteur Web Audio (synthèse des notes).
 - `Staff` : rendu SVG de la portée en clé de Sol.
-- `App` : écrans menu / quiz / résultats.
+- `pitch.js` : détection de hauteur (autocorrélation) pour le mode chant.
+- `SingMode.jsx` : pan « Chanter juste » (micro + vérification de justesse, 4 niveaux).
+- `App` : écrans accueil / niveaux / quiz / chant / résultats.
 
 ## 📝 Licence
 
