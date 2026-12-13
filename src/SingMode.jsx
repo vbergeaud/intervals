@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { detectPitch, midiToFreq, freqToMidi, centsBetween } from "./pitch";
 
+export const VOICE_TYPES = [
+  { id: "basse", min: 40, max: 62, names: { fr: "Basse", en: "Bass", es: "Bajo", de: "Bass" } },
+  { id: "baryton", min: 43, max: 65, names: { fr: "Baryton", en: "Baritone", es: "Barítono", de: "Bariton" } },
+  { id: "tenor", min: 46, max: 67, names: { fr: "Ténor", en: "Tenor", es: "Tenor", de: "Tenor" } },
+  { id: "alto", min: 53, max: 72, names: { fr: "Alto", en: "Alto", es: "Alto", de: "Alt" } },
+  { id: "soprano", min: 60, max: 79, names: { fr: "Soprano", en: "Soprano", es: "Soprano", de: "Sopran" } },
+];
+
 const SING_LEVELS = [
   {
     id: "s1", notes: 1, cue: false, maxStep: 0, questions: 8,
@@ -45,23 +53,27 @@ const SING_LEVELS = [
 ];
 
 const TOLERANCE_CENTS = 50;
-const RING_SIZE = 8;
 const LOCK_SPREAD_CENTS = 40;
-const LOCK_MIN_SAMPLES = 5;
+const LOCK_HOLD_MS = 900;
+const MAX_LISTEN_MS = 6000;
+const TRACE_MAX = 150;
 
 const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
-function buildMelody(level) {
-  const base = randInt(55, 67);
-  const notes = [base];
+function buildMelody(level, voice) {
+  const lo = voice.min;
+  const hi = voice.max;
+  const baseMax = level.maxStep > 0 ? Math.max(lo, hi - level.maxStep) : hi;
+  const notes = [randInt(lo, baseMax)];
   for (let i = 1; i < level.notes; i++) {
     const step = level.maxStep === 0 ? 0 : randInt(-level.maxStep, level.maxStep);
-    notes.push(Math.min(79, Math.max(48, notes[i - 1] + step)));
+    notes.push(Math.min(hi, Math.max(lo, notes[i - 1] + step)));
   }
   return notes;
 }
 
-export default function SingMode({ t, lang, noteNames, playSingle, onExit }) {
+export default function SingMode({ t, lang, noteNames, playSingle, onExit, voiceId }) {
+  const voice = VOICE_TYPES.find((v) => v.id === voiceId) || VOICE_TYPES[2];
   const [phase, setPhase] = useState("levels");
   const [level, setLevel] = useState(null);
   const [qIndex, setQIndex] = useState(0);
@@ -72,12 +84,15 @@ export default function SingMode({ t, lang, noteNames, playSingle, onExit }) {
   const [feedback, setFeedback] = useState(null);
   const [score, setScore] = useState({ correct: 0, total: 0 });
   const [micError, setMicError] = useState(null);
+  const [trace, setTrace] = useState([]);
 
   const streamRef = useRef(null);
   const micCtxRef = useRef(null);
   const analyserRef = useRef(null);
   const rafRef = useRef(0);
-  const ringRef = useRef([]);
+  const traceRef = useRef([]);
+  const stableRef = useRef(null);
+  const listenStartRef = useRef(0);
   const bufRef = useRef(null);
   const targetRef = useRef({ melody: [], noteIndex: 0 });
   const judgeRef = useRef(() => {});
@@ -96,7 +111,9 @@ export default function SingMode({ t, lang, noteNames, playSingle, onExit }) {
       micCtxRef.current = null;
     }
     analyserRef.current = null;
-    ringRef.current = [];
+    traceRef.current = [];
+    stableRef.current = null;
+    setTrace([]);
     setListening(false);
     setLive(null);
   }, []);
@@ -140,7 +157,10 @@ export default function SingMode({ t, lang, noteNames, playSingle, onExit }) {
       micCtxRef.current = ctx;
       analyserRef.current = analyser;
       bufRef.current = new Float32Array(analyser.fftSize);
-      ringRef.current = [];
+      traceRef.current = [];
+      stableRef.current = null;
+      listenStartRef.current = performance.now();
+      setTrace([]);
       setListening(true);
 
       const loop = () => {
@@ -150,22 +170,29 @@ export default function SingMode({ t, lang, noteNames, playSingle, onExit }) {
         an.getFloatTimeDomainData(bufRef.current);
         const f = detectPitch(bufRef.current, mctx.sampleRate);
         const { melody: mel, noteIndex: idx } = targetRef.current || {};
+        const now = performance.now();
         if (f && mel && idx < mel.length) {
           const cents = centsBetween(f, midiToFreq(mel[idx]));
           setLive({ freq: f, cents: Math.round(cents) });
-          ringRef.current.push(f);
-          if (ringRef.current.length > RING_SIZE) ringRef.current.shift();
-          if (ringRef.current.length >= LOCK_MIN_SAMPLES) {
-            const sorted = [...ringRef.current].sort((a, b) => a - b);
-            const med = sorted[Math.floor(sorted.length / 2)];
-            const spread = centsBetween(sorted[sorted.length - 1], sorted[0]);
-            if (spread < LOCK_SPREAD_CENTS) {
-              judgeRef.current(med);
+          traceRef.current.push(Math.max(-150, Math.min(150, cents)));
+          if (traceRef.current.length > TRACE_MAX) traceRef.current.shift();
+          if (traceRef.current.length % 3 === 0) setTrace([...traceRef.current]);
+          const st = stableRef.current;
+          if (st && Math.abs(centsBetween(f, st.freq)) < LOCK_SPREAD_CENTS) {
+            if (now - st.since >= LOCK_HOLD_MS) {
+              judgeRef.current(st.freq);
               return;
             }
+          } else {
+            stableRef.current = { freq: f, since: now };
+          }
+          if (now - listenStartRef.current >= MAX_LISTEN_MS) {
+            judgeRef.current(st ? st.freq : f);
+            return;
           }
         } else {
           setLive(null);
+          stableRef.current = null;
         }
         rafRef.current = requestAnimationFrame(loop);
       };
@@ -177,7 +204,7 @@ export default function SingMode({ t, lang, noteNames, playSingle, onExit }) {
 
   const startLevel = (lvl) => {
     stopListening();
-    const m = buildMelody(lvl);
+    const m = buildMelody(lvl, voice);
     setLevel(lvl);
     setQIndex(0);
     setMelody(m);
@@ -195,7 +222,7 @@ export default function SingMode({ t, lang, noteNames, playSingle, onExit }) {
         stopListening();
         setPhase("done");
       } else {
-        const m = buildMelody(level);
+        const m = buildMelody(level, voice);
         setQIndex((i) => i + 1);
         setMelody(m);
         setNoteIndex(0);
@@ -204,11 +231,16 @@ export default function SingMode({ t, lang, noteNames, playSingle, onExit }) {
       }
     }, 1400);
     return () => clearTimeout(timer);
-  }, [phase, noteIndex, melody, qIndex, level, stopListening, playSingle]);
+  }, [phase, noteIndex, melody, qIndex, level, voice, stopListening, playSingle]);
 
   useEffect(() => () => stopListening(), [stopListening]);
 
   const noteName = (midi) => noteNames[((midi % 12) + 12) % 12];
+  const noteLabel = (midi) => `${noteName(midi)}${Math.floor(midi / 12) - 1}`;
+  const GW = 300;
+  const GH = 90;
+  const GMID = GH / 2;
+  const yOf = (c) => Math.max(6, Math.min(GH - 6, GMID - c * 0.32));
   const p = score.total === 0 ? 0 : Math.round((score.correct / score.total) * 100);
   const verdict = p === 100 ? t.verdict100 : p >= 80 ? t.verdict80 : p >= 50 ? t.verdict50 : t.verdictElse;
 
@@ -232,6 +264,9 @@ export default function SingMode({ t, lang, noteNames, playSingle, onExit }) {
           <div className="text-center mb-8 mt-4">
             <h1 className="text-3xl font-bold mb-2">🎤 {t.singModeTitle}</h1>
             <p className="text-indigo-200">{t.singModeDesc}</p>
+            <p className="text-sm text-indigo-300 mt-2">
+              {t.voiceLabel} : <span className="font-semibold text-white">{voice.names[lang]}</span>
+            </p>
           </div>
           {micError && (
             <div className="mb-4 bg-rose-400/10 border border-rose-300/20 rounded-2xl p-4 text-sm text-rose-200">
@@ -353,7 +388,7 @@ export default function SingMode({ t, lang, noteNames, playSingle, onExit }) {
                 }`}
               >
                 {i < noteIndex ? "✓ " : ""}
-                {noteName(m)}
+                {noteLabel(m)}
               </span>
             ))}
           </div>
@@ -361,7 +396,7 @@ export default function SingMode({ t, lang, noteNames, playSingle, onExit }) {
 
         <div className="bg-white/5 rounded-2xl p-5 border border-white/10 mb-4 text-center">
           <div className="text-sm text-indigo-200 mb-1">{t.singTargetNote}</div>
-          <div className="text-4xl font-bold mb-3">{noteName(currentTarget)}</div>
+          <div className="text-4xl font-bold mb-3">{noteLabel(currentTarget)}</div>
           {level.cue && (
             <button
               onClick={() => playSingle(melody[0])}
@@ -386,12 +421,42 @@ export default function SingMode({ t, lang, noteNames, playSingle, onExit }) {
               {t.singListening}
               {live && (
                 <span className="ml-2 text-white font-semibold tabular-nums">
-                  {t.singLiveLabel} : {noteName(Math.round(freqToMidi(live.freq)))} ({live.cents > 0 ? "+" : ""}
+                  {t.singLiveLabel} : {noteLabel(Math.round(freqToMidi(live.freq)))} ({live.cents > 0 ? "+" : ""}
                   {live.cents} {t.singCentsUnit})
                 </span>
               )}
             </div>
           )}
+          <svg viewBox={`0 0 ${GW} ${GH}`} className="w-full h-24 mt-3" role="img" aria-label="graphique de hauteur">
+            {[-100, -50, 50, 100].map((c) => (
+              <line
+                key={c}
+                x1="0"
+                x2={GW}
+                y1={yOf(c)}
+                y2={yOf(c)}
+                stroke={Math.abs(c) === 50 ? "rgba(226,232,240,0.45)" : "rgba(148,163,184,0.2)"}
+                strokeWidth="1"
+                strokeDasharray={Math.abs(c) === 50 ? "4 3" : "2 4"}
+              />
+            ))}
+            <line x1="0" x2={GW} y1={GMID} y2={GMID} stroke="#818cf8" strokeWidth="2" />
+            <text x="4" y={GMID - 5} fontSize="10" fill="#a5b4fc" fontWeight="600">
+              {noteLabel(currentTarget)}
+            </text>
+            {trace.length > 1 && (
+              <polyline
+                points={trace
+                  .map((c, i) => `${((i / (TRACE_MAX - 1)) * GW).toFixed(1)},${yOf(c).toFixed(1)}`)
+                  .join(" ")}
+                fill="none"
+                stroke="#34d399"
+                strokeWidth="2"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            )}
+          </svg>
         </div>
 
         {feedback && (
