@@ -1394,6 +1394,9 @@ export default function App() {
     const givenInterval = answered ? INTERVALS.find((i) => i.id === answered.given) : null;
     const lowMidi = question.baseMidi;
     const highMidi = question.baseMidi + question.interval.semitones;
+    const descending = question.direction === "down" && !question.harmonic;
+    const firstMidi = descending ? highMidi : lowMidi;
+    const secondMidi = descending ? lowMidi : highMidi;
     const nameOf = (m) => NOTE_NAMES[m % 12];
     const refSong =
       question.direction === "down" && !question.harmonic
@@ -1497,11 +1500,11 @@ export default function App() {
                 </div>
                 <div className="bg-white rounded-2xl py-3 px-2">
                   <Staff
-                    lowMidi={lowMidi}
-                    highMidi={highMidi}
+                    lowMidi={firstMidi}
+                    highMidi={secondMidi}
                     harmonic={question.harmonic}
-                    labelLow={question.direction === "down" ? nameOf(highMidi) : nameOf(lowMidi)}
-                    labelHigh={question.direction === "down" ? nameOf(lowMidi) : nameOf(highMidi)}
+                    labelLow={nameOf(firstMidi)}
+                    labelHigh={nameOf(secondMidi)}
                   />
                 </div>
               </div>
