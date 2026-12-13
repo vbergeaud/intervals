@@ -181,6 +181,17 @@ const UI = {
   fr: {
     appTitle: "Dictée d'intervalles",
     subtitle: "Entraînez votre oreille à reconnaître les intervalles musicaux, du plus simple au plus difficile.",
+    intervalsModeTitle: "Dictée d'intervalles",
+    intervalsModeDesc: "Écoutez deux notes jouées par l'appli et identifiez l'intervalle entre elles.",
+    singModeTitle: "Chanter juste",
+    singModeDesc: "L'appli joue des notes et écoute votre voix pour vérifier que vous chantez juste.",
+    levelsTitle: "Choisissez un niveau",
+    backHome: "← Accueil",
+    singStep1: "1. Une note jouée par l'appli, à chanter en retour.",
+    singStep2: "2. Trois ou quatre notes, la première jouée comme amorce.",
+    singStep3: "3. Sans amorce : à vous de retenir la première note.",
+    singStep4: "4. Des intervalles de plus en plus difficiles.",
+    singComingSoon: "Ce pan est en préparation : l'écoute du micro et la détection de la justesse de votre voix arrivent bientôt.",
     levelWord: "Niveau",
     questionsWord: "questions",
     questionWord: "Question",
@@ -248,6 +259,17 @@ const UI = {
   en: {
     appTitle: "Interval Dictation",
     subtitle: "Train your ear to recognise musical intervals, from the easiest to the hardest.",
+    intervalsModeTitle: "Interval dictation",
+    intervalsModeDesc: "Listen to two notes played by the app and identify the interval between them.",
+    singModeTitle: "Sing in tune",
+    singModeDesc: "The app plays notes and listens to your voice to check that you sing in tune.",
+    levelsTitle: "Choose a level",
+    backHome: "← Home",
+    singStep1: "1. One note played by the app, to sing back.",
+    singStep2: "2. Three or four notes, the first one played as a cue.",
+    singStep3: "3. No cue: you have to remember the first note.",
+    singStep4: "4. Increasingly difficult intervals.",
+    singComingSoon: "This mode is a work in progress: microphone listening and pitch accuracy detection are coming soon.",
     levelWord: "Level",
     questionsWord: "questions",
     questionWord: "Question",
@@ -315,6 +337,17 @@ const UI = {
   es: {
     appTitle: "Dictado de intervalos",
     subtitle: "Entrena tu oído para reconocer los intervalos musicales, del más fácil al más difícil.",
+    intervalsModeTitle: "Dictado de intervalos",
+    intervalsModeDesc: "Escucha dos notas tocadas por la app e identifica el intervalo entre ellas.",
+    singModeTitle: "Cantar afinado",
+    singModeDesc: "La app toca notas y escucha tu voz para comprobar que cantas afinado.",
+    levelsTitle: "Elige un nivel",
+    backHome: "← Inicio",
+    singStep1: "1. Una nota tocada por la app, para cantar de vuelta.",
+    singStep2: "2. Tres o cuatro notas, la primera tocada como referencia.",
+    singStep3: "3. Sin referencia: debes recordar la primera nota.",
+    singStep4: "4. Intervalos cada vez más difíciles.",
+    singComingSoon: "Este modo está en preparación: la escucha del micrófono y la detección de la afinación de tu voz llegan pronto.",
     levelWord: "Nivel",
     questionsWord: "preguntas",
     questionWord: "Pregunta",
@@ -382,6 +415,17 @@ const UI = {
   de: {
     appTitle: "Intervall-Diktat",
     subtitle: "Trainiere dein Gehör, musikalische Intervalle zu erkennen, vom einfachsten bis zum schwersten.",
+    intervalsModeTitle: "Intervall-Diktat",
+    intervalsModeDesc: "Höre zwei von der App gespielte Töne und identifiziere das Intervall dazwischen.",
+    singModeTitle: "Sauber singen",
+    singModeDesc: "Die App spielt Töne und hört deine Stimme an, um zu prüfen, ob du sauber singst.",
+    levelsTitle: "Wähle ein Level",
+    backHome: "← Start",
+    singStep1: "1. Ein von der App gespielter Ton, zum Mitsingen.",
+    singStep2: "2. Drei oder vier Töne, der erste als Einsatz.",
+    singStep3: "3. Ohne Einsatz: Du musst dir den ersten Ton merken.",
+    singStep4: "4. Immer schwierigere Intervalle.",
+    singComingSoon: "Dieser Bereich ist in Vorbereitung: das Mikrofon und die Erkennung der Treffsicherheit deiner Stimme kommen bald.",
     levelWord: "Level",
     questionsWord: "Fragen",
     questionWord: "Frage",
@@ -832,7 +876,7 @@ function StatBar({ label, correct, total }) {
 // ============================================================
 
 export default function App() {
-  const [screen, setScreen] = useState("menu"); // menu | quiz | results
+  const [screen, setScreen] = useState("home"); // home | levels | sing | quiz | results
   const [level, setLevel] = useState(null);
   const [question, setQuestion] = useState(null);
   const [qIndex, setQIndex] = useState(0);
@@ -885,7 +929,7 @@ export default function App() {
   const goHome = () => {
     setMenuOpen(false);
     setModal(null);
-    setScreen("menu");
+    setScreen("home");
   };
 
   const startLevel = (lvl) => {
@@ -955,14 +999,23 @@ export default function App() {
 
   const levelTitle = (lvl) => `${t.levelWord} ${lvl.id} · ${lvl.names[lang]}`;
 
-  // ---------------- MENU ----------------
-  if (screen === "menu") {
+  // ---------------- HOME / NIVEAUX ----------------
+  if (screen === "home" || screen === "levels") {
     return (
       <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 p-6 text-white">
         <div className="max-w-2xl mx-auto">
-          {/* En-tête avec menu */}
+          {/* En-tête : logo ou retour + menu */}
           <div className="flex items-center justify-between pt-4">
-            <span className="text-4xl">🎵</span>
+            {screen === "home" ? (
+              <span className="text-4xl">🎵</span>
+            ) : (
+              <button
+                onClick={() => setScreen("home")}
+                className="p-2.5 -ml-2.5 text-sm font-semibold text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+              >
+                {t.backHome}
+              </button>
+            )}
             <div className="relative">
               <button
                 onClick={() => setMenuOpen((o) => !o)}
@@ -988,12 +1041,46 @@ export default function App() {
             </div>
           </div>
 
-          <div className="text-center mb-8 mt-4">
-            <h1 className="text-3xl font-bold mb-2">🎵 {t.appTitle}</h1>
-            <p className="text-indigo-200">{t.subtitle}</p>
-          </div>
+          {screen === "home" ? (
+            <>
+              <div className="text-center mb-8 mt-4">
+                <h1 className="text-3xl font-bold mb-2">🎵 {t.appTitle}</h1>
+                <p className="text-indigo-200">{t.subtitle}</p>
+              </div>
 
-          <div className="space-y-3">
+              <div className="space-y-4">
+                <button
+                  onClick={() => setScreen("levels")}
+                  className="w-full flex items-center gap-4 text-left bg-white/10 hover:bg-white/20 backdrop-blur rounded-2xl px-5 py-5 transition-all duration-150 cursor-pointer active:scale-[0.99] border border-white/10"
+                >
+                  <span className="text-3xl">🎶</span>
+                  <span className="flex-1">
+                    <span className="block font-semibold text-lg">{t.intervalsModeTitle}</span>
+                    <span className="block text-sm text-indigo-200 mt-1">{t.intervalsModeDesc}</span>
+                  </span>
+                  <span className="text-2xl text-indigo-300">→</span>
+                </button>
+                <button
+                  onClick={() => setScreen("sing")}
+                  className="w-full flex items-center gap-4 text-left bg-white/10 hover:bg-white/20 backdrop-blur rounded-2xl px-5 py-5 transition-all duration-150 cursor-pointer active:scale-[0.99] border border-white/10"
+                >
+                  <span className="text-3xl">🎤</span>
+                  <span className="flex-1">
+                    <span className="block font-semibold text-lg">{t.singModeTitle}</span>
+                    <span className="block text-sm text-indigo-200 mt-1">{t.singModeDesc}</span>
+                  </span>
+                  <span className="text-2xl text-indigo-300">→</span>
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="text-center mb-8 mt-4">
+                <h1 className="text-2xl font-bold mb-2">🎶 {t.intervalsModeTitle}</h1>
+                <p className="text-indigo-200">{t.levelsTitle}</p>
+              </div>
+
+              <div className="space-y-3">
             {LEVELS.map((lvl) => (
               <button
                 key={lvl.id}
@@ -1079,10 +1166,12 @@ export default function App() {
             )}
           </div>
 
-          <div className="mt-4 bg-white/5 rounded-2xl p-4 text-sm text-indigo-200">
-            <p className="font-semibold text-white mb-1">{t.tipTitle}</p>
-            <p>{t.tipText}</p>
-          </div>
+              <div className="mt-4 bg-white/5 rounded-2xl p-4 text-sm text-indigo-200">
+                <p className="font-semibold text-white mb-1">{t.tipTitle}</p>
+                <p>{t.tipText}</p>
+              </div>
+            </>
+          )}
 
           {/* --- Fenêtres modales --- */}
           {modal === "about" && (
@@ -1217,6 +1306,41 @@ export default function App() {
     );
   }
 
+  // ---------------- SING : chanter juste ----------------
+  if (screen === "sing") {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 p-6 text-white">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center justify-between pt-4">
+            <button
+              onClick={() => setScreen("home")}
+              className="p-2.5 -ml-2.5 text-sm font-semibold text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+            >
+              {t.backHome}
+            </button>
+            <span className="text-4xl">🎤</span>
+          </div>
+
+          <div className="text-center mb-8 mt-4">
+            <h1 className="text-3xl font-bold mb-2">🎤 {t.singModeTitle}</h1>
+            <p className="text-indigo-200">{t.singModeDesc}</p>
+          </div>
+
+          <div className="bg-white/5 rounded-2xl p-5 border border-white/10 space-y-2.5 text-sm text-indigo-100 mb-4">
+            <p>{t.singStep1}</p>
+            <p>{t.singStep2}</p>
+            <p>{t.singStep3}</p>
+            <p>{t.singStep4}</p>
+          </div>
+
+          <div className="bg-amber-400/10 border border-amber-300/20 rounded-2xl p-4 text-sm text-amber-200">
+            {t.singComingSoon}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // ---------------- QUIZ ----------------
   if (screen === "quiz" && level && question) {
     const pool = level.pool.map((id) => INTERVALS.find((i) => i.id === id));
@@ -1235,7 +1359,7 @@ export default function App() {
           {/* Barre du haut */}
           <div className="flex items-center justify-between mb-4">
             <button
-              onClick={() => setScreen("menu")}
+              onClick={() => setScreen("levels")}
               className="text-sm text-indigo-300 hover:text-white cursor-pointer"
             >
               {t.backMenu}
@@ -1388,7 +1512,7 @@ export default function App() {
               {t.replayLevelBtn}
             </button>
             <button
-              onClick={() => setScreen("menu")}
+              onClick={() => setScreen("home")}
               className="flex-1 bg-white/10 hover:bg-white/20 rounded-xl py-3 font-semibold cursor-pointer active:scale-[0.98] transition-all"
             >
               {t.mainMenuBtn}
