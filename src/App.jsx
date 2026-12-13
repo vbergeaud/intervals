@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import SingMode from "./SingMode";
 
 // ============================================================
 // Données de solfège
@@ -187,11 +188,28 @@ const UI = {
     singModeDesc: "L'appli joue des notes et écoute votre voix pour vérifier que vous chantez juste.",
     levelsTitle: "Choisissez un niveau",
     backHome: "← Accueil",
-    singStep1: "1. Une note jouée par l'appli, à chanter en retour.",
-    singStep2: "2. Trois ou quatre notes, la première jouée comme amorce.",
-    singStep3: "3. Sans amorce : à vous de retenir la première note.",
-    singStep4: "4. Des intervalles de plus en plus difficiles.",
-    singComingSoon: "Ce pan est en préparation : l'écoute du micro et la détection de la justesse de votre voix arrivent bientôt.",
+    singNotesWord: "notes",
+    singCueTag: "Avec amorce",
+    singNoCueTag: "Sans amorce",
+    singHardTag: "Grands écarts",
+    singPlayCue: "▶ Jouer l'amorce",
+    singListenBtn: "🎤 Chanter la note",
+    singStopBtn: "■ Arrêter l'écoute",
+    singListening: "Écoute en cours… chantez !",
+    singListeningHint: "Appuyez sur le bouton micro, puis chantez la note demandée : l'appli détecte la hauteur de votre voix et la compare à la note cible.",
+    singLiveLabel: "Note détectée",
+    singCentsUnit: "cents",
+    singCorrect: "Juste !",
+    singTooHigh: "Trop haut",
+    singTooLow: "Trop bas",
+    singTargetNote: "Note à chanter :",
+    singMelodyLabel: "Mélodie :",
+    singScoreLabel: "Score",
+    singDoneTitle: "Niveau terminé !",
+    singReplayBtn: "↻ Rejouer ce niveau",
+    singAllLevelsBtn: "← Tous les niveaux",
+    singMicDenied: "Accès au micro refusé : autorisez le micro dans les réglages du navigateur ou de l'app pour utiliser ce mode.",
+    singMicUnsupported: "Ce navigateur ne permet pas d'accéder au micro.",
     levelWord: "Niveau",
     questionsWord: "questions",
     questionWord: "Question",
@@ -265,11 +283,28 @@ const UI = {
     singModeDesc: "The app plays notes and listens to your voice to check that you sing in tune.",
     levelsTitle: "Choose a level",
     backHome: "← Home",
-    singStep1: "1. One note played by the app, to sing back.",
-    singStep2: "2. Three or four notes, the first one played as a cue.",
-    singStep3: "3. No cue: you have to remember the first note.",
-    singStep4: "4. Increasingly difficult intervals.",
-    singComingSoon: "This mode is a work in progress: microphone listening and pitch accuracy detection are coming soon.",
+    singNotesWord: "notes",
+    singCueTag: "With cue",
+    singNoCueTag: "No cue",
+    singHardTag: "Wide leaps",
+    singPlayCue: "▶ Play the cue",
+    singListenBtn: "🎤 Sing the note",
+    singStopBtn: "■ Stop listening",
+    singListening: "Listening… sing!",
+    singListeningHint: "Press the microphone button, then sing the requested note: the app detects the pitch of your voice and compares it to the target note.",
+    singLiveLabel: "Detected note",
+    singCentsUnit: "cents",
+    singCorrect: "In tune!",
+    singTooHigh: "Too high",
+    singTooLow: "Too low",
+    singTargetNote: "Note to sing:",
+    singMelodyLabel: "Melody:",
+    singScoreLabel: "Score",
+    singDoneTitle: "Level complete!",
+    singReplayBtn: "↻ Replay this level",
+    singAllLevelsBtn: "← All levels",
+    singMicDenied: "Microphone access denied: allow the microphone in the browser or app settings to use this mode.",
+    singMicUnsupported: "This browser does not allow microphone access.",
     levelWord: "Level",
     questionsWord: "questions",
     questionWord: "Question",
@@ -343,11 +378,28 @@ const UI = {
     singModeDesc: "La app toca notas y escucha tu voz para comprobar que cantas afinado.",
     levelsTitle: "Elige un nivel",
     backHome: "← Inicio",
-    singStep1: "1. Una nota tocada por la app, para cantar de vuelta.",
-    singStep2: "2. Tres o cuatro notas, la primera tocada como referencia.",
-    singStep3: "3. Sin referencia: debes recordar la primera nota.",
-    singStep4: "4. Intervalos cada vez más difíciles.",
-    singComingSoon: "Este modo está en preparación: la escucha del micrófono y la detección de la afinación de tu voz llegan pronto.",
+    singNotesWord: "notas",
+    singCueTag: "Con referencia",
+    singNoCueTag: "Sin referencia",
+    singHardTag: "Saltos grandes",
+    singPlayCue: "▶ Tocar la referencia",
+    singListenBtn: "🎤 Cantar la nota",
+    singStopBtn: "■ Detener la escucha",
+    singListening: "Escuchando… ¡canta!",
+    singListeningHint: "Pulsa el botón del micrófono y canta la nota indicada: la app detecta la altura de tu voz y la compara con la nota objetivo.",
+    singLiveLabel: "Nota detectada",
+    singCentsUnit: "centones",
+    singCorrect: "¡Afinado!",
+    singTooHigh: "Demasiado alto",
+    singTooLow: "Demasiado bajo",
+    singTargetNote: "Nota que cantar:",
+    singMelodyLabel: "Melodía:",
+    singScoreLabel: "Puntuación",
+    singDoneTitle: "¡Nivel terminado!",
+    singReplayBtn: "↻ Repetir este nivel",
+    singAllLevelsBtn: "← Todos los niveles",
+    singMicDenied: "Acceso al micrófono denegado: permite el micrófono en los ajustes del navegador o de la app para usar este modo.",
+    singMicUnsupported: "Este navegador no permite el acceso al micrófono.",
     levelWord: "Nivel",
     questionsWord: "preguntas",
     questionWord: "Pregunta",
@@ -421,11 +473,28 @@ const UI = {
     singModeDesc: "Die App spielt Töne und hört deine Stimme an, um zu prüfen, ob du sauber singst.",
     levelsTitle: "Wähle ein Level",
     backHome: "← Start",
-    singStep1: "1. Ein von der App gespielter Ton, zum Mitsingen.",
-    singStep2: "2. Drei oder vier Töne, der erste als Einsatz.",
-    singStep3: "3. Ohne Einsatz: Du musst dir den ersten Ton merken.",
-    singStep4: "4. Immer schwierigere Intervalle.",
-    singComingSoon: "Dieser Bereich ist in Vorbereitung: das Mikrofon und die Erkennung der Treffsicherheit deiner Stimme kommen bald.",
+    singNotesWord: "Noten",
+    singCueTag: "Mit Einsatz",
+    singNoCueTag: "Ohne Einsatz",
+    singHardTag: "Große Sprünge",
+    singPlayCue: "▶ Einsatz spielen",
+    singListenBtn: "🎤 Ton singen",
+    singStopBtn: "■ Anhören stoppen",
+    singListening: "Hört zu… sing!",
+    singListeningHint: "Drücke den Mikrofon-Button und singe den angezeigten Ton: Die App erkennt die Tonhöhe deiner Stimme und vergleicht sie mit dem Zielton.",
+    singLiveLabel: "Erkannter Ton",
+    singCentsUnit: "Cent",
+    singCorrect: "Sauber!",
+    singTooHigh: "Zu hoch",
+    singTooLow: "Zu tief",
+    singTargetNote: "Zu singender Ton:",
+    singMelodyLabel: "Melodie:",
+    singScoreLabel: "Punkte",
+    singDoneTitle: "Level geschafft!",
+    singReplayBtn: "↻ Level wiederholen",
+    singAllLevelsBtn: "← Alle Level",
+    singMicDenied: "Mikrofonzugriff verweigert: erlaube das Mikrofon in den Browser- oder App-Einstellungen, um diesen Modus zu nutzen.",
+    singMicUnsupported: "Dieser Browser erlaubt keinen Mikrofonzugriff.",
     levelWord: "Level",
     questionsWord: "Fragen",
     questionWord: "Frage",
@@ -1309,35 +1378,13 @@ export default function App() {
   // ---------------- SING : chanter juste ----------------
   if (screen === "sing") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 p-6 text-white">
-        <div className="max-w-2xl mx-auto">
-          <div className="flex items-center justify-between pt-4">
-            <button
-              onClick={() => setScreen("home")}
-              className="p-2.5 -ml-2.5 text-sm font-semibold text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
-            >
-              {t.backHome}
-            </button>
-            <span className="text-4xl">🎤</span>
-          </div>
-
-          <div className="text-center mb-8 mt-4">
-            <h1 className="text-3xl font-bold mb-2">🎤 {t.singModeTitle}</h1>
-            <p className="text-indigo-200">{t.singModeDesc}</p>
-          </div>
-
-          <div className="bg-white/5 rounded-2xl p-5 border border-white/10 space-y-2.5 text-sm text-indigo-100 mb-4">
-            <p>{t.singStep1}</p>
-            <p>{t.singStep2}</p>
-            <p>{t.singStep3}</p>
-            <p>{t.singStep4}</p>
-          </div>
-
-          <div className="bg-amber-400/10 border border-amber-300/20 rounded-2xl p-4 text-sm text-amber-200">
-            {t.singComingSoon}
-          </div>
-        </div>
-      </div>
+      <SingMode
+        t={t}
+        lang={lang}
+        noteNames={NOTE_NAMES}
+        playSingle={playSingle}
+        onExit={goHome}
+      />
     );
   }
 
