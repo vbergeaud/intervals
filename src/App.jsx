@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import SingMode from "./SingMode";
+import SingMode, { VOICE_TYPES } from "./SingMode";
 
 // ============================================================
 // Données de solfège
@@ -210,6 +210,8 @@ const UI = {
     singAllLevelsBtn: "← Tous les niveaux",
     singMicDenied: "Accès au micro refusé : autorisez le micro dans les réglages du navigateur ou de l'app pour utiliser ce mode.",
     singMicUnsupported: "Ce navigateur ne permet pas d'accéder au micro.",
+    voiceLabel: "Type de voix",
+    voiceHint: "Définit la tessiture des notes à chanter dans le mode « Chanter juste » (modifiable dans les paramètres).",
     levelWord: "Niveau",
     questionsWord: "questions",
     questionWord: "Question",
@@ -305,6 +307,8 @@ const UI = {
     singAllLevelsBtn: "← All levels",
     singMicDenied: "Microphone access denied: allow the microphone in the browser or app settings to use this mode.",
     singMicUnsupported: "This browser does not allow microphone access.",
+    voiceLabel: "Voice type",
+    voiceHint: "Sets the range of notes to sing in the Sing in tune mode (editable in settings).",
     levelWord: "Level",
     questionsWord: "questions",
     questionWord: "Question",
@@ -400,6 +404,8 @@ const UI = {
     singAllLevelsBtn: "← Todos los niveles",
     singMicDenied: "Acceso al micrófono denegado: permite el micrófono en los ajustes del navegador o de la app para usar este modo.",
     singMicUnsupported: "Este navegador no permite el acceso al micrófono.",
+    voiceLabel: "Tipo de voz",
+    voiceHint: "Define el registro de las notas a cantar en el modo Cantar afinado (editable en los ajustes).",
     levelWord: "Nivel",
     questionsWord: "preguntas",
     questionWord: "Pregunta",
@@ -495,6 +501,8 @@ const UI = {
     singAllLevelsBtn: "← Alle Level",
     singMicDenied: "Mikrofonzugriff verweigert: erlaube das Mikrofon in den Browser- oder App-Einstellungen, um diesen Modus zu nutzen.",
     singMicUnsupported: "Dieser Browser erlaubt keinen Mikrofonzugriff.",
+    voiceLabel: "Stimmtyp",
+    voiceHint: "Legt den Tonumfang der zu singenden Töne im Modus „Sauber singen“ fest (änderbar in den Einstellungen).",
     levelWord: "Level",
     questionsWord: "Fragen",
     questionWord: "Frage",
@@ -687,7 +695,7 @@ function saveHistory(h) {
 }
 
 function loadSettings() {
-  const defaults = { lang: "fr", volume: 0.9, gap: 0.8 };
+  const defaults = { lang: "fr", volume: 0.9, gap: 0.8, voice: "tenor" };
   try {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
     const s = raw ? JSON.parse(raw) : {};
@@ -923,6 +931,30 @@ function LangPicker({ current, onChange, langLabel, langs }) {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+function VoicePicker({ current, onChange, label, hint, voices, lang }) {
+  return (
+    <div className="mb-5">
+      <label className="text-sm text-slate-300 block mb-2">{label}</label>
+      <div className="flex flex-wrap gap-2">
+        {voices.map((v) => (
+          <button
+            key={v.id}
+            onClick={() => onChange(v.id)}
+            className={`py-2 px-3 rounded-xl text-sm font-medium border-2 transition-all cursor-pointer active:scale-95 ${
+              current === v.id
+                ? "bg-indigo-500 border-indigo-500 text-white"
+                : "bg-transparent border-slate-600 text-slate-300 hover:border-slate-400"
+            }`}
+          >
+            {v.names[lang]}
+          </button>
+        ))}
+      </div>
+      {hint && <p className="text-xs text-slate-400 mt-2">{hint}</p>}
     </div>
   );
 }
@@ -1265,6 +1297,14 @@ export default function App() {
                 langLabel={t.langLabel}
                 langs={["fr", "en", "es", "de"]}
               />
+              <VoicePicker
+                current={settings.voice}
+                onChange={(v) => setSettings((s) => ({ ...s, voice: v }))}
+                label={t.voiceLabel}
+                hint={t.voiceHint}
+                voices={VOICE_TYPES}
+                lang={lang}
+              />
               <SettingSlider
                 label={t.volumeLabel}
                 value={settings.volume}
@@ -1387,6 +1427,7 @@ export default function App() {
         noteNames={NOTE_NAMES}
         playSingle={playSingle}
         onExit={goHome}
+        voiceId={settings.voice}
       />
     );
   }
