@@ -2,28 +2,6 @@ const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
 export const RHYTHM_LEVELS = [
   {
-    id: "r1", bpm: 84, beats: 4, slotsPerBeat: 1, questions: 8,
-    names: { fr: "Temps pleins", en: "Quarter notes", es: "Negras", de: "Viertelnoten" },
-    descriptions: {
-      fr: "4 temps, un coup par temps.",
-      en: "4 beats, one hit per beat.",
-      es: "4 tiempos, un golpe por tiempo.",
-      de: "4 Schläge, ein Ton pro Schlag.",
-    },
-    makePattern: () => [0, 1, 2, 3],
-  },
-  {
-    id: "r2", bpm: 96, beats: 4, slotsPerBeat: 2, questions: 8,
-    names: { fr: "Croches", en: "Eighth notes", es: "Corcheas", de: "Achtelnoten" },
-    descriptions: {
-      fr: "Deux coups par temps.",
-      en: "Two hits per beat.",
-      es: "Dos golpes por tiempo.",
-      de: "Zwei Töne pro Schlag.",
-    },
-    makePattern: () => [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5],
-  },
-  {
     id: "r3", bpm: 104, beats: 4, slotsPerBeat: 2, questions: 8,
     names: { fr: "Syncope", en: "Syncopation", es: "Síncopa", de: "Synkope" },
     descriptions: {
