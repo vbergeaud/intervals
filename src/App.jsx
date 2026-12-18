@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import SingMode, { VOICE_TYPES } from "./SingMode";
+import RhythmMode from "./RhythmMode";
 
 // ============================================================
 // Données de solfège
@@ -212,6 +213,15 @@ const UI = {
     singMicUnsupported: "Ce navigateur ne permet pas d'accéder au micro.",
     voiceLabel: "Type de voix",
     voiceHint: "Définit la tessiture des notes à chanter dans le mode « Chanter juste » (modifiable dans les paramètres).",
+    rhythmModeTitle: "Rythme",
+    rhythmModeDesc: "Écoutez un rythme et reproduisez-le en chantant ou en tapant.",
+    rhythmHint: "Après le compte à rebours, chantez le rythme (ex. « ta ») ou tapez-le sur l'écran : chaque coup est noté.",
+    rhythmListenBtn: "▶ Écouter le rythme",
+    rhythmListening: "Écoutez bien…",
+    rhythmYourTurn: "À vous : chantez ou tapez le rythme !",
+    rhythmTapBtn: "🥁 Tapez ici",
+    rhythmPatternLabel: "Le rythme :",
+    rhythmHitWord: "coups justes",
     levelWord: "Niveau",
     questionsWord: "questions",
     questionWord: "Question",
@@ -309,6 +319,15 @@ const UI = {
     singMicUnsupported: "This browser does not allow microphone access.",
     voiceLabel: "Voice type",
     voiceHint: "Sets the range of notes to sing in the Sing in tune mode (editable in settings).",
+    rhythmModeTitle: "Rhythm",
+    rhythmModeDesc: "Listen to a rhythm and play it back by singing or tapping.",
+    rhythmHint: "After the count-in, sing the rhythm (e.g. “ta”) or tap it on the screen: every hit is scored.",
+    rhythmListenBtn: "▶ Play the rhythm",
+    rhythmListening: "Listen carefully…",
+    rhythmYourTurn: "Your turn: sing or tap the rhythm!",
+    rhythmTapBtn: "🥁 Tap here",
+    rhythmPatternLabel: "The rhythm:",
+    rhythmHitWord: "hits in time",
     levelWord: "Level",
     questionsWord: "questions",
     questionWord: "Question",
@@ -406,6 +425,15 @@ const UI = {
     singMicUnsupported: "Este navegador no permite el acceso al micrófono.",
     voiceLabel: "Tipo de voz",
     voiceHint: "Define el registro de las notas a cantar en el modo Cantar afinado (editable en los ajustes).",
+    rhythmModeTitle: "Ritmo",
+    rhythmModeDesc: "Escucha un ritmo y repítelo cantando o tocando.",
+    rhythmHint: "Tras la cuenta atrás, canta el ritmo (p. ej. «ta») o tócalo en la pantalla: cada golpe se puntúa.",
+    rhythmListenBtn: "▶ Tocar el ritmo",
+    rhythmListening: "Escucha bien…",
+    rhythmYourTurn: "¡Tu turno: canta o toca el ritmo!",
+    rhythmTapBtn: "🥁 Toca aquí",
+    rhythmPatternLabel: "El ritmo:",
+    rhythmHitWord: "golpes justos",
     levelWord: "Nivel",
     questionsWord: "preguntas",
     questionWord: "Pregunta",
@@ -503,6 +531,15 @@ const UI = {
     singMicUnsupported: "Dieser Browser erlaubt keinen Mikrofonzugriff.",
     voiceLabel: "Stimmtyp",
     voiceHint: "Legt den Tonumfang der zu singenden Töne im Modus „Sauber singen“ fest (änderbar in den Einstellungen).",
+    rhythmModeTitle: "Rhythmus",
+    rhythmModeDesc: "Höre einen Rhythmus an und spiele ihn singend oder durch Tippen nach.",
+    rhythmHint: "Nach dem Einzählen singe den Rhythmus (z. B. „ta“) oder tippe ihn auf den Bildschirm: jeder Schlag wird bewertet.",
+    rhythmListenBtn: "▶ Rhythmus abspielen",
+    rhythmListening: "Hör gut zu…",
+    rhythmYourTurn: "Du bist dran: singe oder tippe den Rhythmus!",
+    rhythmTapBtn: "🥁 Hier tippen",
+    rhythmPatternLabel: "Der Rhythmus:",
+    rhythmHitWord: "richtige Treffer",
     levelWord: "Level",
     questionsWord: "Fragen",
     questionWord: "Frage",
@@ -650,7 +687,53 @@ function useAudioEngine() {
     [getCtx, playNote]
   );
 
-  return { playInterval, playSingle };
+  // Joue un rythme : compte à rebours puis le pattern ; renvoie le timestamp
+  // performance.now() du début du pattern
+  const playRhythm = useCallback(
+    (bpm, onsets, countIn = 4, volume = 1) => {
+      const ctx = getCtx();
+      const beat = 60 / bpm;
+      const t0 = ctx.currentTime + 0.1;
+      const click = (t, accent) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.value = accent ? 1600 : 1050;
+        g.gain.setValueAtTime((accent ? 0.22 : 0.13) * volume, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.08);
+      };
+      for (let i = 0; i < countIn; i++) click(t0 + i * beat, i === 0);
+      const patternStart = t0 + countIn * beat;
+      onsets.forEach((o) => click(patternStart + o * beat, o === 0));
+      return performance.now() + (patternStart - ctx.currentTime) * 1000;
+    },
+    [getCtx]
+  );
+
+  // Petit clic sec (réponse à un tap sur l'écran en mode rythme)
+  const playClick = useCallback(
+    (volume = 1) => {
+      const ctx = getCtx();
+      const t = ctx.currentTime + 0.02;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.value = 1400;
+      g.gain.setValueAtTime(0.15 * volume, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.06);
+    },
+    [getCtx]
+  );
+
+  return { playInterval, playSingle, playRhythm, playClick };
 }
 
 // ============================================================
@@ -980,7 +1063,7 @@ function StatBar({ label, correct, total }) {
 // ============================================================
 
 export default function App() {
-  const [screen, setScreen] = useState("home"); // home | levels | sing | quiz | results
+  const [screen, setScreen] = useState("home"); // home | levels | sing | rhythm | quiz | results
   const [level, setLevel] = useState(null);
   const [question, setQuestion] = useState(null);
   const [qIndex, setQIndex] = useState(0);
@@ -994,7 +1077,7 @@ export default function App() {
   const [shareCopied, setShareCopied] = useState(false);
   const [settings, setSettings] = useState(loadSettings);
   const [history, setHistory] = useState(loadHistory);
-  const { playInterval, playSingle } = useAudioEngine();
+  const { playInterval, playSingle, playRhythm, playClick } = useAudioEngine();
 
   const lang = UI[settings.lang] ? settings.lang : "fr";
   const t = UI[lang];
@@ -1172,6 +1255,17 @@ export default function App() {
                   <span className="flex-1">
                     <span className="block font-semibold text-lg">{t.singModeTitle}</span>
                     <span className="block text-sm text-indigo-200 mt-1">{t.singModeDesc}</span>
+                  </span>
+                  <span className="text-2xl text-indigo-300">→</span>
+                </button>
+                <button
+                  onClick={() => setScreen("rhythm")}
+                  className="w-full flex items-center gap-4 text-left bg-white/10 hover:bg-white/20 backdrop-blur rounded-2xl px-5 py-5 transition-all duration-150 cursor-pointer active:scale-[0.99] border border-white/10"
+                >
+                  <span className="text-3xl">🥁</span>
+                  <span className="flex-1">
+                    <span className="block font-semibold text-lg">{t.rhythmModeTitle}</span>
+                    <span className="block text-sm text-indigo-200 mt-1">{t.rhythmModeDesc}</span>
                   </span>
                   <span className="text-2xl text-indigo-300">→</span>
                 </button>
@@ -1428,6 +1522,20 @@ export default function App() {
         playSingle={playSingle}
         onExit={goHome}
         voiceId={settings.voice}
+      />
+    );
+  }
+
+  // ---------------- RHYTHM ----------------
+  if (screen === "rhythm") {
+    return (
+      <RhythmMode
+        t={t}
+        lang={lang}
+        onExit={goHome}
+        playRhythm={playRhythm}
+        playClick={playClick}
+        volume={settings.volume}
       />
     );
   }
