@@ -4,6 +4,70 @@ import { RHYTHM_LEVELS, scoreTaps } from "./rhythm";
 const ONSET_RMS = 0.045;
 const ONSET_REFRACTORY_MS = 90;
 
+// Portée rythmique : une mesure, têtes de notes sur la ligne du milieu,
+// ligatures (beams) par temps pour croches (1 beam) et seizièmes (2 beams)
+function RhythmStaff({ pattern, beats, slotsPerBeat }) {
+  const W = 300;
+  const H = 96;
+  const top = 24;
+  const gap = 10;
+  const mid = top + 2 * gap;
+  const x0 = 36;
+  const x1 = W - 20;
+  const xOf = (o) => x0 + (o / beats) * (x1 - x0);
+  const groups = [];
+  pattern.forEach((o) => {
+    const b = Math.floor(o + 1e-6);
+    (groups[b] = groups[b] || []).push(o);
+  });
+  const beamCount = slotsPerBeat >= 4 ? 2 : 1;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[300px] mx-auto bg-white rounded-2xl py-2">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <line key={i} x1={14} x2={W - 14} y1={top + i * gap} y2={top + i * gap} stroke="#64748b" strokeWidth="1" />
+      ))}
+      {Array.from({ length: beats + 1 }, (_, b) => (
+        <line
+          key={b}
+          x1={xOf(b)}
+          x2={xOf(b)}
+          y1={top}
+          y2={top + 4 * gap}
+          stroke="#475569"
+          strokeWidth={b === 0 ? 2 : 1}
+        />
+      ))}
+      {pattern.map((o, i) => {
+        const x = xOf(o);
+        return (
+          <g key={i}>
+            <ellipse cx={x} cy={mid} rx={6.5} ry={4.8} fill="#1e293b" transform={`rotate(-20 ${x} ${mid})`} />
+            <line x1={x + 5.5} y1={mid} x2={x + 5.5} y2={mid - 26} stroke="#1e293b" strokeWidth="1.6" />
+          </g>
+        );
+      })}
+      {slotsPerBeat >= 2 &&
+        groups.map((g, b) =>
+          g && g.length > 1 ? (
+            <g key={`beam-${b}`}>
+              {Array.from({ length: beamCount }, (_, k) => (
+                <line
+                  key={k}
+                  x1={xOf(g[0]) + 5.5}
+                  x2={xOf(g[g.length - 1]) + 5.5}
+                  y1={mid - 26 - k * 4}
+                  y2={mid - 26 - k * 4}
+                  stroke="#1e293b"
+                  strokeWidth="3"
+                />
+              ))}
+            </g>
+          ) : null
+        )}
+    </svg>
+  );
+}
+
 export default function RhythmMode({ t, lang, onExit, playRhythm, playClick, volume }) {
   const [phase, setPhase] = useState("levels");
   const [level, setLevel] = useState(null);
@@ -187,9 +251,6 @@ export default function RhythmMode({ t, lang, onExit, playRhythm, playClick, vol
   const p = score.total === 0 ? 0 : Math.round((score.correct / score.total) * 100);
   const verdict = p === 100 ? t.verdict100 : p >= 80 ? t.verdict80 : p >= 50 ? t.verdict50 : t.verdictElse;
 
-  const slots = level ? level.beats * level.slotsPerBeat : 0;
-  const isHit = (slot) => pattern.some((o) => Math.abs(o * level.slotsPerBeat - slot) < 0.01);
-
   const header = (right) => (
     <div className="flex items-center justify-between pt-4">
       <button
@@ -300,16 +361,7 @@ export default function RhythmMode({ t, lang, onExit, playRhythm, playClick, vol
 
         <div className="bg-white/5 rounded-2xl p-5 border border-white/10 mb-4">
           <div className="text-xs uppercase tracking-wide text-indigo-300 mb-2">{t.rhythmPatternLabel}</div>
-          <div className="flex gap-1">
-            {Array.from({ length: slots }, (_, slot) => (
-              <div
-                key={slot}
-                className={`flex-1 h-10 rounded-md border ${
-                  slot % level.slotsPerBeat === 0 ? "border-white/25" : "border-white/10"
-                } ${isHit(slot) ? "bg-indigo-400/80" : "bg-white/5"}`}
-              />
-            ))}
-          </div>
+          <RhythmStaff pattern={pattern} beats={level.beats} slotsPerBeat={level.slotsPerBeat} />
         </div>
 
         <div className="bg-white/5 rounded-2xl p-5 border border-white/10 mb-4 text-center">
