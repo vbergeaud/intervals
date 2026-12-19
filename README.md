@@ -12,6 +12,7 @@ Entraîneur d'oreille musicale : l'application joue des intervalles (la distance
 - **Multilingue** : Français, English, Español, Deutsch (avec les conventions de nommage des notes de chaque langue).
 - **Paramètres** : volume, délai entre les notes, langue.
 - **Partage** de vos scores en un clic.
+- **Chant en une seule prise** pour les mélodies : segmentation automatique des notes, avec deux scores sur 100 pour la justesse des notes et celle des intervalles.
 
 ## 🚀 Lancer en local
 
@@ -21,6 +22,14 @@ npm run dev
 ```
 
 Puis ouvrez l'URL affichée (http://localhost:5173).
+
+## ✅ Tests
+
+```bash
+npm test
+```
+
+Les tests couvrent notamment la segmentation des notes chantées et les scores distincts des notes et des intervalles.
 
 ## 📦 Build de production
 
@@ -59,7 +68,7 @@ npm run mobile:ios     # ouvre Xcode (macOS requis)
 
 ## 🧩 Structure du code
 
-Tout le code de l'application tient dans `src/App.jsx` :
+Les principaux modules de l'application React sont :
 
 - `INTERVALS` : définition des 12 intervalles (noms multilingues, chants de référence).
 - `LEVELS` : les 6 niveaux d'exercice.
@@ -67,6 +76,7 @@ Tout le code de l'application tient dans `src/App.jsx` :
 - `useAudioEngine` : moteur Web Audio (synthèse des notes).
 - `Staff` : rendu SVG de la portée en clé de Sol.
 - `pitch.js` : détection de hauteur (autocorrélation) pour le mode chant.
+- `singAnalysis.js` : segmentation d'une prise continue et scores séparés des notes et des intervalles.
 - `SingMode.jsx` : pan « Chanter juste » (micro + vérification de justesse, 4 niveaux).
 - `App` : écrans accueil / niveaux / quiz / chant / résultats.
 
